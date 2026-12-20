@@ -1,0 +1,30 @@
+{
+	"name": "SES Sendmail",
+
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": "."
+	},
+
+	"features": {
+		"ghcr.io/devcontainers/features/common-utils:2": {},
+		"ghcr.io/devcontainers/features/github-cli:1": {},
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+			"moby": false
+		}
+	},
+
+	"postCreateCommand": "python -m pip install --upgrade pip && python -m pip install --editable . --group dev",
+
+	"remoteUser": "vscode",
+
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"redhat.vscode-yaml",
+				"ms-python.python",
+				"timonwong.shellcheck"
+			]
+		}
+	}
+}

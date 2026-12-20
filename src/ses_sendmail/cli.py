@@ -13,7 +13,6 @@ import os
 import sys
 from email import message_from_binary_file
 from email.message import Message
-from typing import List
 
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
@@ -34,9 +33,9 @@ syslog.setFormatter(formatter)
 logger.addHandler(syslog)
 
 
-def extract_recipients(msg: Message) -> List[str]:
+def extract_recipients(msg: Message) -> list[str]:
     """Extract recipients from To, Cc, and Bcc headers."""
-    recipients: List[str] = []
+    recipients: list[str] = []
     for header in ("To", "Cc", "Bcc"):
         if header in msg:
             for addr in msg[header].split(","):
@@ -46,7 +45,7 @@ def extract_recipients(msg: Message) -> List[str]:
     return recipients
 
 
-def send_via_ses(msg: Message, recipients: List[str]) -> str:
+def send_via_ses(msg: Message, recipients: list[str]) -> str:
     """
     Send a raw email message via Amazon SES.
 
@@ -68,8 +67,20 @@ def send_via_ses(msg: Message, recipients: List[str]) -> str:
     return response["MessageId"]
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """Read email from stdin, extract recipients, and send via SES."""
+    args = sys.argv[1:] if argv is None else argv
+    if args and args[0] in ("-h", "--help"):
+        print(
+            "Usage: ses-sendmail < message.eml\n"
+            "Reads a raw email from stdin and sends it via Amazon SES.\n"
+            "Environment variables: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION."
+        )
+        return
+    if args and args[0] in ("-v", "--version"):
+        print(f"ses-sendmail version {__version__}")
+        return
+
     try:
         msg = message_from_binary_file(sys.stdin.buffer)
     except (OSError, ValueError) as exc:
@@ -94,15 +105,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
-        print(
-            "Usage: ses_sendmail.py < message.eml\n"
-            "Reads a raw email from stdin and sends it via Amazon SES.\n"
-            "Environment variables: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION."
-        )
-        sys.exit(0)
-    if len(sys.argv) > 1 and sys.argv[1] in ("-v", "--version"):
-        print(f"ses_sendmail.py version {__version__}")
-        sys.exit(0)
-
     main()
